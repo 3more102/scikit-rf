@@ -316,10 +316,11 @@ def time_gate(ntwk: Network, start: float = None, stop: float = None, center: fl
     fft_window : str or tuple or None
         Frequency-domain window applied before the inverse FFT in case of the (R)FFT method.
         This parameter takes the same values as the `window` parameter.
-        Example: `window='hann` (default), or `window=('kaiser', 5)`, or `window=None`.
+        Examples: `fft_window='cosine'` (default), `fft_window=('kaiser', 5)`, or `fft_window=None`.
         The window helps to remove artefacts such as time-domain sidelobes of the pulses, but it is a trade-off with
-        the achievable pulse width. The window is removed when the gated time-domain signals is transformed back into
-        frequency-domain.
+        the achievable pulse width. The algorithm divides by the same weights when returning to frequency domain.
+        All weights applied to the input samples must be finite and nonzero. For example, the periodic Hann
+        window is not suitable for the 'fft' method because its first weight is zero.
 
     conv_mode : str
         Extension mode for the convolution (if selected) determining how the frequency-domain gate is extended beyond
@@ -438,6 +439,11 @@ def time_gate(ntwk: Network, start: float = None, stop: float = None, center: fl
 
     else:
         raise ValueError(f'Invalid parameter method=`{method}`')
+
+    # The same weights are divided out below; an erased bin cannot be recovered.
+    window_fd = np.asarray(window_fd)
+    if not np.all(np.isfinite(window_fd) & (window_fd != 0)):
+        raise ValueError("fft_window must have finite, nonzero weights on the gated frequency bins.")
 
     # apply frequency-domain window
     ntwk_gated.s[:, 0, 0] = ntwk_gated.s[:, 0, 0] * window_fd
