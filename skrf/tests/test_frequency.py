@@ -173,6 +173,34 @@ class FrequencyTestCase(unittest.TestCase):
         tinyfloat = 1e-12
         self.assertTrue((abs(b.f - [2e9, 4e9, 5e9]) < tinyfloat).all())
 
+    def test_string_slices_with_exponents_and_explicit_units(self):
+        f = rf.Frequency.from_f([-2e9, -1e9, 0, 1e6, 2e6, 1e9, 2e9, 3e9], unit="Hz")
+        f.unit = "GHz"
+        cases = [
+            ("1e9Hz", [1e9]),
+            ("1e-3GHz", [1e6]),
+            ("1e-3-2e-3GHz", [1e6, 2e6]),
+            ("1e6Hz - 2MHz", [1e6, 2e6]),
+            ("1MHz-2GHz", [1e6, 2e6, 1e9, 2e9]),
+            ("-2e9--1e9Hz", [-2e9, -1e9]),
+            ("1-2GHz", [1e9, 2e9]),
+            ("1GHz - 2GHz", [1e9, 2e9]),
+            ("1e0-2e0", [1e9, 2e9]),
+            ("1.0-2.0", [1e9, 2e9]),
+        ]
+        for text, wanted in cases:
+            with self.subTest(key=text):
+                selected = f[text]
+                np.testing.assert_array_equal(selected.f, wanted)
+                self.assertEqual(selected.unit, "GHz")
+
+    def test_network_string_slice_with_exponent(self):
+        f = rf.Frequency.from_f([1, 2, 3, 4], unit="GHz")
+        ntwk = rf.Network(frequency=f, s=np.arange(4).reshape(-1, 1, 1))
+        selected = ntwk["2e9-3e9Hz"]
+        np.testing.assert_array_equal(selected.f, [2e9, 3e9])
+        np.testing.assert_array_equal(selected.s[:, 0, 0], [1, 2])
+
     def test_frequency_check(self):
         with self.assertWarns(InvalidFrequencyWarning):
             freq = rf.Frequency.from_f([2, 1], unit="Hz")

@@ -193,6 +193,8 @@ class Frequency:
         key : str, int, or slice
             if int, then it is interpreted as the index of the frequency
             if str, then should be like '50.1-75.5ghz', or just '50'.
+            Scientific notation is supported. Two endpoints may specify
+            their own units; a single specified unit applies to both.
             If the frequency unit is omitted then :attr:`unit` is
             used.
 
@@ -208,22 +210,22 @@ class Frequency:
 
         if isinstance(key, str):
 
-            # they passed a string try and do some interpretation
-            re_hyphen = re.compile(r'\s*-\s*')
-            re_letters = re.compile('[a-zA-Z]+')
+            # Parse exponents before interpreting a "-" as a range separator
+            # or letters as a unit suffix.
+            number = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+            match = re.fullmatch(
+                rf"\s*({number})\s*([a-zA-Z]*)(?:\s*-\s*({number})\s*([a-zA-Z]*))?\s*", key
+            )
+            if match is None:
+                raise ValueError(f"Invalid frequency slice: {key!r}")
 
-            freq_unit = re.findall(re_letters,key)
-
-            if len(freq_unit) == 0:
-                freq_unit = self.unit
-            else:
-                freq_unit = freq_unit[0]
-
-            key_nounit = re.sub(re_letters,'',key)
-            edges  = re.split(re_hyphen,key_nounit)
-
-            edges_freq = Frequency.from_f([float(k) for k in edges],
-                                        unit = freq_unit)
+            first, first_unit, second, second_unit = match.groups()
+            first_unit = first_unit or second_unit or self.unit
+            edges_hz = [float(first) * self.multiplier_dict[first_unit.lower()]]
+            if second is not None:
+                second_unit = second_unit or first_unit
+                edges_hz.append(float(second) * self.multiplier_dict[second_unit.lower()])
+            edges_freq = Frequency.from_f(edges_hz, unit="Hz")
             if len(edges_freq) ==2:
                 slicer=slice_domain(output.f, edges_freq.f)
             elif len(edges_freq)==1:
