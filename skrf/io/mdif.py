@@ -349,7 +349,7 @@ class Mdif:
             # VAR param_name_N = Z
             if line.lower().startswith('var'):
                 # current parameter
-                param_name, param_value = (s.strip() for s in line[3:].split('='))
+                param_name, param_value = (s.strip() for s in line[3:].split('=', 1))
                 # remove the datatype "(blah)" in "varname(blah)" if any
                 param_name = param_name.split('(')[0]
                 # try to convert the value as a number

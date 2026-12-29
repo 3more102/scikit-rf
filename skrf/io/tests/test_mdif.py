@@ -171,6 +171,25 @@ class MdifTestCase(unittest.TestCase):
         np.testing.assert_allclose(restored.noise_freq.f, baseline.noise_freq.f)
         np.testing.assert_allclose(restored.noise, baseline.noise)
 
+    def test_string_parameter_with_equals_sign(self):
+        frequency = rf.Frequency(1, 2, 2, "GHz")
+        cases = ["A=B", "X=Y=Z", "=prefix", "suffix=", "key = value"]
+        ns = NetworkSet([
+            rf.Network(frequency=frequency, s=np.zeros((2, 1, 1)),
+                       name=f"n{i}", params={"label": value})
+            for i, value in enumerate(cases)
+        ])
+        for ads_compatible in (False, True):
+            with self.subTest(ads_compatible=ads_compatible):
+                with tempfile.TemporaryDirectory() as tempdir:
+                    path = os.path.join(tempdir, "test.mdf")
+                    ns.write_mdif(path, data_types={"label": "string"}, ads_compatible=ads_compatible)
+                    restored = NetworkSet.from_mdif(path)
+                    self.assertEqual(restored.params_values["label"], cases)
+                    for original, parsed in zip(ns, restored):
+                        np.testing.assert_array_equal(parsed.s, original.s)
+                        np.testing.assert_array_equal(parsed.f, original.f)
+
 
 suite = unittest.TestLoader().loadTestsFromTestCase(MdifTestCase)
 unittest.TextTestRunner(verbosity=2).run(suite)
