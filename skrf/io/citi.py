@@ -142,6 +142,8 @@ class Citi:
 
         while lines:
             line = lines.pop(0)
+            tokens = line.split()
+            keyword = tokens[0].upper() if tokens else ""
 
             if line.strip().startswith(('#','!')):
                 self._comments.append(line)
@@ -149,10 +151,10 @@ class Citi:
             if line.strip().upper().startswith('NAME'):
                 self._name = line.strip()[5:]
 
-            if line.strip().upper().startswith('VAR '):
+            if keyword == 'VAR':
                 # Example:
                 # VAR param_name MAG 4
-                _, name, formt, occ = line.strip().split(' ')
+                _, name, formt, occ = tokens
                 # be sure frequency is lowered char
                 if name.lower() == 'freq':
                     name = 'freq'
@@ -161,10 +163,10 @@ class Citi:
                 order += 1
                 params_list.append(name)  # to be popped out after
 
-            if line.strip().upper().startswith('DATA'):
+            if keyword == 'DATA':
                 # Example:
                 # DATA S[1,1] MAGANGLE
-                _, name, formt = line.strip().split(' ')
+                _, name, formt = tokens
                 self._data[name] = {'format': formt}
                 data_list.append(name)  # to be popped out after
 
@@ -179,7 +181,7 @@ class Citi:
 
                 self._params[cur_name]['values'] = np.array(_param_values, dtype=float)
 
-            if line.upper().startswith('BEGIN'):
+            if keyword == 'BEGIN':
                 _data_values = []
                 cur_name = data_list.pop(0)
                 # data are ordered for each param(s), then for each frequency
