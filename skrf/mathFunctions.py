@@ -852,7 +852,7 @@ def complex2Scalar(z: NumberLike):
     --------
     scalar2Complex
     """
-    z = np.array(z)
+    z = np.atleast_1d(z)
     re_im = []
     for k in z:
         re_im.append(np.real(k))
