@@ -250,3 +250,30 @@ class TestRandom(unittest.TestCase):
         self.assertTrue((result1_seed43 == result2_seed43).all())
         self.assertFalse((result1_seed42 == result1_seed43).all())
         self.assertFalse((result2_seed42 == result2_seed43).all())
+
+
+@pytest.mark.parametrize("order", [0, 1, 4])
+@pytest.mark.parametrize("assume_sorted", [True, False])
+@pytest.mark.parametrize("matrix", [False, True])
+def test_rational_interp_nearest_node(order, assume_sorted, matrix):
+    x = np.array([0., 1., 2., 4., 7., 11.])
+    y = x**2 + 1j*x
+    if matrix:
+        y = y[:, None, None] * np.array([[1., 2.], [3., 4.]])
+    if not assume_sorted:
+        permutation = np.array([4, 0, 5, 1, 3, 2])
+        x, y = x[permutation], y[permutation]
+
+    epsilon = 0.1
+    xi = np.array([-0.05, 0.05, 0.95, 1.05, 2., 3.95, 4.05, 11.05])
+    indices = np.abs(x[:, None] - xi).argmin(axis=0)
+    fn = mFuncs.rational_interp(x, y, d=order, epsilon=epsilon,
+                                assume_sorted=assume_sorted)
+    assert_equal(fn(xi), y[indices])
+
+
+def test_rational_interp_closest_of_two_near_nodes():
+    x = np.array([0., 1., 2., 3.])
+    y = np.array([3., 7., 11., 19.])
+    fn = mFuncs.rational_interp(x, y, d=1, epsilon=0.75)
+    assert_equal(fn(np.array([0.4, 0.6, 1.4, 1.6])), [3., 7., 7., 11.])

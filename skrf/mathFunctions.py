@@ -1100,7 +1100,9 @@ def rational_interp(
         # To avoid this we need to check for too close values and replace them with
         # y value at that position.
         idx = np.searchsorted(x, xi)
-        idx[idx == len(x)] = len(x) - 1
+        left = np.clip(idx - 1, 0, len(x) - 1)
+        right = np.clip(idx, 0, len(x) - 1)
+        idx = np.where(np.abs(x[left] - xi) < np.abs(x[right] - xi), left, right)
         nearest_idx = np.where(np.abs(x[idx] - xi) < epsilon)[0]
         nearest_value = y[idx[nearest_idx]]
 
