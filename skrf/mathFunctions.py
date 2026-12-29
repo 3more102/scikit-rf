@@ -1340,7 +1340,7 @@ def is_positive_semidefinite(mat: np.ndarray, tol: float = ALMOST_ZERO) -> bool:
         v = np.linalg.eigvalsh(mat)
     except np.linalg.LinAlgError:
         return False
-    return np.all(v > -tol)
+    return np.all(v >= -tol)
 
 def rsolve(A: np.ndarray, B: np.ndarray) -> np.ndarray:
     r"""Solves x @ A = B.
