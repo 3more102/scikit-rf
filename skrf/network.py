@@ -2203,7 +2203,8 @@ class Network:
         Parameters
         ----------
         tol : float, optional
-            Numerical tolerance. The default is :data:`skrf.mathFunctions.ALMOST_ZERO`
+            Absolute tolerance on the entries of the scattering Gram matrix.
+            The default is :data:`skrf.mathFunctions.ALMOST_ZERO`
 
         Returns
         -------
