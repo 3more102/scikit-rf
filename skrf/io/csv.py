@@ -791,9 +791,11 @@ def zva_dat_2_ntwks(filename):
             elif 's21' in h.lower() and 're' in h.lower():
                 s[:,1,0] = d[:,k] + 1j*d[:,k+1]
             elif 's12' in h.lower() and 're' in h.lower():
-                s[:,0,1] = d[:,k+1] #+ 1j*d[:,k+2]
+                s[:,0,1] = d[:,k] + 1j*d[:,k+1]
             elif 's22' in h.lower() and 're' in h.lower():
-                s[:,1,1] = d[:,k+1] #+ 1j*d[:,k+2]
+                s[:,1,1] = d[:,k] + 1j*d[:,k+1]
+
+        return Network(frequency=Frequency.from_f(d[:,0], unit='hz'), f_unit='ghz', s=s, z0=z0, name=name)
 
     elif 'db' in header.lower() and "deg" not in header.lower():
         # this is a cvs in db format (no deg values)

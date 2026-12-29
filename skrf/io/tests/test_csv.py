@@ -79,3 +79,24 @@ class AgilentCSVTestCase(unittest.TestCase):
         self.assertTrue((data == np.array([[750000000000, 1, 2, 3, 4],
                                     [1100000000000, 5, 6, 7,8],
                                 ])).all())
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2, 3), (2, 0, 3, 1)])
+def test_zva_dat_real_imag_two_port(tmp_path, order):
+    names = ["S11", "S21", "S12", "S22"]
+    f = np.array([1.1e9, 1.4e9, 2.8e9])
+    values = np.array([[.1+.2j, .3-.2j, .4+.1j, -.1-.2j],
+                       [.2-.1j, .4+.1j, .3-.2j, .1+.2j],
+                       [-.1+.2j, .2+.3j, -.2+.1j, .2-.1j]])
+    path = tmp_path / "synthetic.dat"
+    path.write_text("%Freq(Hz)," + ",".join(
+        f"{names[i]} Re,{names[i]} Im" for i in order) + "\n" +
+        "\n".join(",".join(map(str, [freq] + [
+            part for i in order for part in (row[i].real, row[i].imag)]))
+            for freq, row in zip(f, values)) + "\n")
+    network = rf.io.csv.zva_dat_2_ntwks(path)
+    assert isinstance(network, rf.Network)
+    np.testing.assert_array_equal(network.f, f)
+    np.testing.assert_array_equal(network.s, values[:, [0, 2, 1, 3]].reshape(-1, 2, 2))
+    np.testing.assert_array_equal(network.z0, np.full((len(f), 2), 50))
+    assert network.name == "synthetic"
