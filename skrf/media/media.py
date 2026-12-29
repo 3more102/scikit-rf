@@ -933,25 +933,17 @@ class Media(ABC):
         skrf.constants.to_meters
         """
         unit = unit.lower()
-        #import pdb;pdb.set_trace()
+        if unit in ('deg', 'rad'):
+            return self.theta_2_d(d, deg=unit == 'deg')
 
-        d_dict ={'deg':self.theta_2_d(d,deg=True),
-                 'rad':self.theta_2_d(d,deg=False),
-                 }
-
-        if unit in d_dict:
-            return d_dict[unit]
+        # Mean group velocity is used to translate time-based units to distance.
+        # Physical lengths need neither phase nor group velocity.
+        if 's' in unit:
+            # This requires enough frequency points to calculate the gradient.
+            v_g = -self.v_g.imag.mean()
         else:
-            # mean group velocity is used to translate time-based
-            # units to distance
-            if 's' in unit:
-                # they are specifying  a time unit so calculate
-                # the group velocity. (note this fails for media of
-                # too little points, as it uses gradient)
-                v_g = -self.v_g.imag.mean()
-            else:
-                v_g = _const.c
-            return to_meters(d=d,unit=unit, v_g=v_g)
+            v_g = _const.c
+        return to_meters(d=d, unit=unit, v_g=v_g)
 
     def thru(self,
              z0: NumberLike | None = None,
