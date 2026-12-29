@@ -684,20 +684,20 @@ def unique_name(name: str, names: list, exclude: int = -1) -> str:
     unique_name : str
 
     """
-    if not has_duplicate_value(name, names, exclude):
+    occupied = {value for i, value in enumerate(names) if i != exclude}
+    if name not in occupied:
         return name
-    else:
-        if re.match(r"_\d\d", name[-3:]):
-            name_base = name[:-3]
-            suffix = int(name[-2:])
-        else:
-            name_base = name
-            suffix = 1
 
-        for num in range(suffix, 100, 1):
-            name = f"{name_base:s}_{num:02d}"
-            if not has_duplicate_value(name, names, exclude):
-                break
+    if re.match(r"_\d\d", name[-3:]):
+        name_base = name[:-3]
+        suffix = int(name[-2:])
+    else:
+        name_base = name
+        suffix = 1
+
+    while name in occupied:
+        name = f"{name_base:s}_{suffix:02d}"
+        suffix += 1
     return name
 
 
