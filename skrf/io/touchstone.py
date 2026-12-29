@@ -721,6 +721,7 @@ class Touchstone:
             for ignored_comment in ignored_comments:
                 if ignored_comment in comment_line:
                     comment_line = None
+                    break
             if comment_line:
                 processed_comments = processed_comments + comment_line + "\n"
         return processed_comments
