@@ -422,9 +422,11 @@ class Frequency:
     @property
     def center_idx(self) -> int:
         """
-        Closes idx of :attr:`f` to the center frequency.
+        Index of :attr:`f` closest to the center frequency (higher index on ties).
         """
-        return self.npoints // 2
+        if self.npoints == 0:
+            return 0
+        return self.npoints - 1 - int(np.argmin(np.abs(self.f[::-1] - self.center)))
 
     @property
     def center_scaled(self) -> float:
