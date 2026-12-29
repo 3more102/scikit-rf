@@ -1186,25 +1186,27 @@ class NetworkSet:
             Return None if no parameters are defined in the NetworkSet.
 
         """
-        # for each parameter, scan all the value and try to guess the type
-        # If is not a int, and not a float (double), then it's a string
         if self.has_params():
-            data_types = {}
-            values = self.params_values
-            for key in values:
-                try:
-                    _ = [int(v) for v in values[key]]
-                    data_types[key] = 'int'
-                except ValueError:  # not an int
-                    try:
-                        _ = [float(v) for v in values[key]]
-                        data_types[key] = 'double'
-                    except ValueError:  # not a float -> then a string
-                        data_types[key] = 'string'
+            return self._infer_param_types(self.params_values)
+        return None
 
-            return data_types
-        else:
-            return None
+    @staticmethod
+    def _infer_param_types(values: dict) -> dict:
+        """Infer types from the values' serialized representations."""
+        data_types = {}
+        for key, items in values.items():
+            try:
+                for v in items:
+                    int(str(v))
+                data_types[key] = 'int'
+            except ValueError:
+                try:
+                    for v in items:
+                        float(str(v))
+                    data_types[key] = 'double'
+                except ValueError:
+                    data_types[key] = 'string'
+        return data_types
 
     def to_dataframe(self, attrs: list[str] = None, ports: list[tuple[int, int]] = None, port_sep: str | None = None):
         """

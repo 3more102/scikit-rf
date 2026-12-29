@@ -459,6 +459,7 @@ class Mdif:
 
         if comments is None:
             comments = []
+        use_network_names = values is None and not ns.has_params()
         if values is None:
             if ns.has_params():
                 values = ns.params_values
@@ -471,11 +472,10 @@ class Mdif:
                 values = {"name": v}
 
         if data_types is None:
-            if ns.has_params():
-                data_types = ns.params_types
-            else:
-                # using Network names (->string)
+            if use_network_names:
                 data_types = {"name": "string"}
+            else:
+                data_types = ns._infer_param_types(values)
 
         # Remove the return_string argument, as it's a required argument for this method
         kwargs.pop('return_string', None)

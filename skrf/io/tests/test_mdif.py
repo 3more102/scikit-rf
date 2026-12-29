@@ -171,6 +171,55 @@ class MdifTestCase(unittest.TestCase):
         np.testing.assert_allclose(restored.noise_freq.f, baseline.noise_freq.f)
         np.testing.assert_allclose(restored.noise, baseline.noise)
 
+    def test_parameter_type_inference_uses_written_values(self):
+        cases = [
+            ([1.5, 2.5], None, 1),
+            ([1, 2], [1.5, 2.5], 1),
+            ([1.5, 2.5], [1, 2], 0),
+            (["step", "ramp"], [1, 2], 0),
+            ([1, 2], ["step", "ramp"], 2),
+            ([1, 2], None, 0),
+            (["step", "ramp"], None, 2),
+        ]
+        for stored, values, expected in cases:
+            with self.subTest(stored=stored, values=values):
+                frequency = rf.Frequency(1, 2, 2, "GHz")
+                ns = NetworkSet([
+                    rf.Network(frequency=frequency, s=np.zeros((2, 1, 1)),
+                               name=f"n{i}", params={"R": v})
+                    for i, v in enumerate(stored)
+                ])
+                with tempfile.TemporaryDirectory() as tempdir:
+                    path = os.path.join(tempdir, "test.mdf")
+                    overrides = None if values is None else {"R": values}
+                    ns.write_mdif(path, values=overrides, ads_compatible=False)
+                    with open(path, encoding="utf-8") as f:
+                        lines = [line.strip() for line in f if line.startswith("VAR")]
+                    self.assertEqual(len(lines), 2)
+                    self.assertTrue(all(line.startswith(f"VAR R({expected}) = ") for line in lines))
+                    restored = NetworkSet.from_mdif(path).params_values["R"]
+                    self.assertEqual(restored, stored if values is None else values)
+
+    def test_parameter_types_explicit_and_default_names(self):
+        frequency = rf.Frequency(1, 2, 2, "GHz")
+        ns = NetworkSet([
+            rf.Network(frequency=frequency, s=np.zeros((2, 1, 1)), name=str(i))
+            for i in range(2)
+        ])
+        with tempfile.TemporaryDirectory() as tempdir:
+            path = os.path.join(tempdir, "test.mdf")
+            for values, data_types, prefix in [
+                (None, None, "VAR name(2) = "),
+                ({"R": [1, 2]}, None, "VAR R(0) = "),
+                ({"R": [1, 2]}, {"R": "double"}, "VAR R(1) = "),
+            ]:
+                with self.subTest(values=values, data_types=data_types):
+                    ns.write_mdif(path, values=values, data_types=data_types, ads_compatible=False)
+                    with open(path, encoding="utf-8") as f:
+                        lines = [line.strip() for line in f if line.startswith("VAR")]
+                    self.assertEqual(len(lines), 2)
+                    self.assertTrue(all(line.startswith(prefix) for line in lines))
+
 
 suite = unittest.TestLoader().loadTestsFromTestCase(MdifTestCase)
 unittest.TextTestRunner(verbosity=2).run(suite)
