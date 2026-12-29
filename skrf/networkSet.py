@@ -1116,6 +1116,10 @@ class NetworkSet:
             False otherwise
 
         """
+        # Empty sets (for example, a selection with no matches) have no parameters.
+        if not self.ntwk_set:
+            return False
+
         # does all networks have a params property?
         if not all(hasattr(ntwk, 'params') for ntwk in self.ntwk_set):
             return False
