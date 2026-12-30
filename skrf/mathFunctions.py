@@ -344,7 +344,7 @@ def db_2_magnitude(z: NumberLike):
     z : number or array_like
         10**((z)/20) where z is a complex number
     """
-    return 10**((z)/20.)
+    return 10**(np.asarray(z)/20.)
 
 db_2_mag = db_2_magnitude
 
@@ -363,7 +363,7 @@ def db10_2_mag(z: NumberLike):
     z : array_like
         10**((z)/10) where z is a complex number
     """
-    return 10**((z)/10.)
+    return 10**(np.asarray(z)/10.)
 
 
 def magdeg_2_reim(mag: NumberLike, deg: NumberLike):
@@ -383,7 +383,7 @@ def magdeg_2_reim(mag: NumberLike, deg: NumberLike):
         A complex number or sequence of complex numbers
 
     """
-    return mag*np.exp(1j*deg*pi/180.)
+    return np.asarray(mag)*np.exp(1j*np.asarray(deg)*pi/180.)
 
 def dbdeg_2_reim(db: NumberLike, deg: NumberLike):
     """
