@@ -250,3 +250,21 @@ class TestRandom(unittest.TestCase):
         self.assertTrue((result1_seed43 == result2_seed43).all())
         self.assertFalse((result1_seed42 == result1_seed43).all())
         self.assertFalse((result2_seed42 == result2_seed43).all())
+
+@pytest.mark.parametrize(
+    ("angles", "convert", "factor"),
+    [
+        ([0, 1, -2], mFuncs.radian_2_degree, 180 / np.pi),
+        ((0, 90, -180), mFuncs.degree_2_radian, np.pi / 180),
+        (np.array([2**60, -(2**60)], dtype=np.int64), mFuncs.radian_2_degree, 180 / np.pi),
+        (np.array([250, 100], dtype=np.uint8), mFuncs.radian_2_degree, 180 / np.pi),
+        (np.array([1e306, -1e306]), mFuncs.radian_2_degree, 180 / np.pi),
+        (np.array([1e308, -1e308]), mFuncs.degree_2_radian, np.pi / 180),
+        (np.array([1, 2], dtype=np.float32), mFuncs.radian_2_degree, 180 / np.pi),
+        (complex(1, 2), mFuncs.degree_2_radian, np.pi / 180),
+    ],
+)
+def test_angle_conversion_finite_array_like(angles, convert, factor):
+    with np.errstate(over="raise", invalid="raise"):
+        actual = convert(angles)
+    np.testing.assert_allclose(actual, np.asarray(angles) * factor, rtol=1e-6)

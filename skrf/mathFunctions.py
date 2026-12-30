@@ -452,7 +452,7 @@ def radian_2_degree(rad: NumberLike):
     deg : number or array_like
         Angle in degree
     """
-    return (rad)*180/pi
+    return np.multiply(rad, 180 / pi)
 
 
 def degree_2_radian(deg: NumberLike):
@@ -462,14 +462,14 @@ def degree_2_radian(deg: NumberLike):
     Parameters
     ----------
     deg : number or array_like
-        Angle in radian
+        Angle in degree
 
     Returns
     -------
     rad : number or array_like
-        Angle in degree
+        Angle in radian
     """
-    return (deg)*pi/180.
+    return np.multiply(deg, pi / 180)
 
 
 def feet_2_meter(feet: NumberLike = 1):
