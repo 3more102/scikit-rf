@@ -671,11 +671,13 @@ class NetworkSet:
         """
         Filter NetworkSet based on a string in `Network.name`.
 
+        Networks with no name (None) are excluded.
+
         Notes
         -----
         This is just
 
-        `NetworkSet([k for k in self if s in k.name])`
+        `NetworkSet([k for k in self if k.name is not None and s in k.name])`
 
         Parameters
         ----------
@@ -692,7 +694,7 @@ class NetworkSet:
         >>> ns.filter('monday')
 
         """
-        return NetworkSet([k for k in self if s in k.name])
+        return NetworkSet([k for k in self if k.name is not None and s in k.name])
 
     def scalar_mat(self, param: str = 's') -> np.ndarray:
         """

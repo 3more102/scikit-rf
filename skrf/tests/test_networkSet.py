@@ -558,3 +558,27 @@ def test_write_spreadsheet_file_type(tmp_path, monkeypatch, file_type):
 
 suite = unittest.TestLoader().loadTestsFromTestCase(NetworkSetTestCase)
 unittest.TextTestRunner(verbosity=2).run(suite)
+
+
+@pytest.mark.parametrize("query, expected", [
+    ("alpha", ["alpha", "alpha beta"]),
+    ("beta", ["alpha beta", "beta"]),
+    ("missing", []),
+    ("", ["alpha", "", "alpha beta", "beta"]),
+])
+def test_filter_unnamed_networks(query, expected):
+    freq = rf.Frequency.from_f([1e9, 2e9], unit="Hz")
+    names = [None, "alpha", "", None, "alpha beta", "beta"]
+    networks = [rf.Network(frequency=freq, name=name, s=[.1, .2]) for name in names]
+    ns = NetworkSet(networks)
+    result = ns.filter(query)
+    assert isinstance(result, NetworkSet)
+    assert [n.name for n in result] == expected
+    assert [n.name for n in ns] == names
+    assert all(n is expected_net for n, expected_net in zip(result, [n for n in networks if n.name in expected]))
+
+
+def test_filter_all_unnamed_or_empty_networks():
+    freq = rf.Frequency.from_f([1e9, 2e9], unit="Hz")
+    assert len(NetworkSet([rf.Network(frequency=freq, s=[.1, .2])]).filter("")) == 0
+    assert len(NetworkSet().filter("anything")) == 0
