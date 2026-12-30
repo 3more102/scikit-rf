@@ -634,6 +634,9 @@ def find_closest(z1: NumberLike, z2: NumberLike, z_approx: NumberLike):
         array built from z1 and z2
 
     """
+    z1 = z1 if np.isscalar(z1) else np.asarray(z1)
+    z2 = z2 if np.isscalar(z2) else np.asarray(z2)
+    z_approx = z_approx if np.isscalar(z_approx) else np.asarray(z_approx)
     z1_dist = abs(z1-z_approx)
     z2_dist = abs(z2-z_approx)
 
