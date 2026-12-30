@@ -174,6 +174,11 @@ def find_nearest_index(array: np.ndarray, value: Number) -> int:
     taken from  http://stackoverflow.com/questions/2566412/find-nearest-value-in-numpy-array
 
     """
+    if np.issubdtype(np.asarray(array).dtype, np.integer) and isinstance(value, (int, np.integer)):
+        # Integer subtraction and abs can overflow (including unsigned
+        # underflow). Python integers retain exact distances even at the
+        # limits of uint64/int64, unlike conversion to float64.
+        return np.abs(np.asarray(array, dtype=object) - int(value)).argmin()
     return (np.abs(array-value)).argmin()
 
 
