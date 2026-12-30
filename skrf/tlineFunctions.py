@@ -958,7 +958,13 @@ def Gamma0_2_swr(Gamma0: NumberLike):
         Standing Wave Ratio.
 
     """
-    return (1 + np.abs(Gamma0)) / (1 - np.abs(Gamma0))
+    magnitude = np.abs(Gamma0)
+    numerator = 1 + magnitude
+    denominator = 1 - magnitude
+    # Total reflection gives infinite SWR, not an invalid measurement.
+    result = np.full_like(magnitude, np.inf, dtype=np.result_type(magnitude, 1.0))
+    np.divide(numerator, denominator, out=result, where=denominator != 0)
+    return result[()]
 
 
 def zl_2_swr(z0: NumberLike, zl: NumberLike):
