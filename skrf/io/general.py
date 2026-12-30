@@ -435,8 +435,7 @@ def write_all(dict_objs, dir='.', *args, **kwargs):
             # if there is not extension add one
             filename += f".{_get_extension(obj)}"
         try:
-            with open(os.path.join(dir+'/', filename), 'wb') as fid:
-                write(fid, obj,*args, **kwargs)
+            write(os.path.join(dir, filename), obj, *args, **kwargs)
         except Exception as inst:
             logger.warning(f'couldnt write {k}: {inst}')
             warnings.warn(f'couldnt write {k}: {inst}', stacklevel=2)

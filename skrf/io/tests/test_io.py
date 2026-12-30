@@ -229,3 +229,20 @@ def test_network_2_spreadsheet_frequency_label(tmp_path):
 
     ntwk.write_spreadsheet(file_name=tmp_path / "ntwk1.html", file_type="html")
     assert "Freq(GHz)" in (tmp_path / "ntwk1.html").read_text(encoding="utf-8")
+
+
+def test_write_all_preserves_existing_files_when_overwrite_false(tmp_path):
+
+    rf.io.write_all({"first": {"old": 1}, "second.p": {"old": 2}}, dir=str(tmp_path))
+    before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
+    with pytest.warns(UserWarning, match="overwrite option is False"):
+        rf.io.write_all(
+            {"first": {"new": 3}, "second.p": {"new": 4}, "third": {"new": 5}},
+            dir=str(tmp_path),
+            overwrite=False,
+        )
+    for name, data in before.items():
+        assert (tmp_path / name).read_bytes() == data
+    assert rf.io.read(str(tmp_path / "third.p")) == {"new": 5}
+    rf.io.write_all({"first": {"new": 6}}, dir=str(tmp_path))
+    assert rf.io.read(str(tmp_path / "first.p")) == {"new": 6}
