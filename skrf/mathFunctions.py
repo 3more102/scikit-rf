@@ -492,13 +492,13 @@ def feet_2_meter(feet: NumberLike = 1):
     --------
     meter_2_feet
     """
-    return 0.3048*feet
+    return 0.3048 * np.asarray(feet)
 
 def meter_2_feet(meter: NumberLike = 1):
     """
     Convert length in meter to feet.
 
-    1 meter is equal to 0.3.28084 feet.
+    1 meter is equal to 1 / 0.3048 feet.
 
     Parameters
     ----------
@@ -514,7 +514,7 @@ def meter_2_feet(meter: NumberLike = 1):
     --------
     feet_2_meter
     """
-    return 3.28084*meter
+    return np.asarray(meter) / 0.3048
 
 
 def db_per_100feet_2_db_per_100meter(db_per_100feet: NumberLike = 1):
@@ -540,7 +540,7 @@ def db_per_100feet_2_db_per_100meter(db_per_100feet: NumberLike = 1):
     np_2_db
     db_2_np
     """
-    return db_per_100feet * 100 / feet_2_meter(100)
+    return meter_2_feet(db_per_100feet)
 
 
 def unwrap_rad(phi: NumberLike):
