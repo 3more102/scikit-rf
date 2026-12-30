@@ -557,6 +557,9 @@ def unwrap_rad(phi: NumberLike):
     phi : number of array_like
         unwrapped phase in radians
     """
+    phi = np.asarray(phi)
+    if phi.ndim == 0:
+        return phi[()]
     return unwrap(phi, axis=0)
 
 
@@ -660,7 +663,7 @@ def sqrt_phase_unwrap(z: NumberLike):
     z : number of array_like
         A complex number or sequence of complex numbers
     """
-    return np.sqrt(abs(z))*\
+    return np.sqrt(np.abs(z))*\
             np.exp(0.5*1j*unwrap_rad(complex_2_radian(z)))
 
 
