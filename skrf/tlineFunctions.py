@@ -711,9 +711,10 @@ def electrical_length_2_distance(theta: NumberLike, gamma: NumberLike, f0: Numbe
         _gamma = gamma
         def gamma(f0): return _gamma
 
+    theta = np.asarray(theta)
     if deg:
         theta = mf.degree_2_radian(theta)
-    return real(theta / gamma(f0))
+    return real(theta / np.asarray(gamma(f0)))
 
 
 def load_impedance_2_reflection_coefficient(z0: NumberLike, zl: NumberLike):
