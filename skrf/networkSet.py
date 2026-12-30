@@ -601,7 +601,7 @@ class NetworkSet:
         ns: :class: `~skrf.networkSet.NetworkSet`
 
         """
-        return NetworkSet([k.copy() for k in self.ntwk_set])
+        return NetworkSet([k.copy() for k in self.ntwk_set], name=self.name)
 
     def sort(self, key=lambda x: x.name, inplace: bool = True, **kwargs) -> None | NetworkSet:
         r"""
