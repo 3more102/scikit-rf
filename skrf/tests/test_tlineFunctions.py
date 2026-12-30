@@ -322,3 +322,25 @@ class SurfaceImpedanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):  # boundaries not in increasing depth order
             tlFuncs.surface_impedance(1e9, [{}, {'sigma': 14.5e6}, {'sigma': self.sigma_cu}], 1e-6,
                                       boundary_loc=[1e-6, 0])
+
+
+class TestSkinDepthArrayLike(unittest.TestCase):
+    def test_lists_and_tuples(self):
+        for f in ([1e6, 4e6], (1e6, 4e6)):
+            for rho in ([1.7e-8, 3.4e-8], (1.7e-8, 3.4e-8)):
+                for mu_r in ([1., 2.], (1., 2.)):
+                    with self.subTest(f=f, rho=rho, mu_r=mu_r):
+                        expected = [np.sqrt(r / (pi * hz * m * mu_0)) for hz, r, m in zip(f, rho, mu_r)]
+                        assert_allclose(tlFuncs.skin_depth(f, rho, mu_r), expected)
+                        assert_allclose(tlFuncs.surface_resistivity(f, rho, mu_r), np.asarray(rho) / expected)
+
+    def test_broadcast_and_scalar(self):
+        f = [[1e6], [4e6]]
+        rho = (1.7e-8, 3.4e-8, 6.8e-8)
+        mu_r = np.array([1., 2., 4.])
+        expected = np.array([[np.sqrt(r / (pi * hz[0] * m * mu_0)) for r, m in zip(rho, mu_r)] for hz in f])
+        assert_allclose(tlFuncs.skin_depth(f, rho, mu_r), expected)
+        assert_allclose(tlFuncs.surface_resistivity(f, rho, mu_r), np.asarray(rho) / expected)
+        depth = np.sqrt(1.7e-8 / (pi * 1e6 * mu_0))
+        assert_allclose(tlFuncs.skin_depth(1e6, 1.7e-8, 1), depth)
+        assert_allclose(tlFuncs.surface_resistivity(1e6, 1.7e-8, 1), 1.7e-8 / depth)

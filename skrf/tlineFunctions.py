@@ -122,7 +122,7 @@ from . import mathFunctions as mf
 from .constants import INF, ONE, NumberLike
 
 
-def skin_depth(f: NumberLike, rho: float, mu_r: float):
+def skin_depth(f: NumberLike, rho: NumberLike, mu_r: NumberLike):
     r"""
     Skin depth for a material.
 
@@ -160,10 +160,10 @@ def skin_depth(f: NumberLike, rho: float, mu_r: float):
     surface_impedance
 
     """
-    return sqrt(rho/(pi*f*mu_r*_const.mu_0))
+    return sqrt(np.asarray(rho)/(pi*np.asarray(f)*np.asarray(mu_r)*_const.mu_0))
 
 
-def surface_resistivity(f: NumberLike, rho: float, mu_r: float):
+def surface_resistivity(f: NumberLike, rho: NumberLike, mu_r: NumberLike):
     r"""
     Surface resistivity.
 
@@ -202,7 +202,7 @@ def surface_resistivity(f: NumberLike, rho: float, mu_r: float):
     skin_depth
     surface_impedance
     """
-    return rho/skin_depth(rho=rho, f=f, mu_r=mu_r)
+    return np.asarray(rho)/skin_depth(rho=rho, f=f, mu_r=mu_r)
 
 
 def surface_impedance(f: NumberLike, material_properties: list[dict] | dict,
