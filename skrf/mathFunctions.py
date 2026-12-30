@@ -687,6 +687,7 @@ def dirac_delta(x: NumberLike):
     https://en.wikipedia.org/wiki/Dirac_delta_function
 
     """
+    x = np.asarray(x)
     return (x==0)*1. + (x!=0)*0.
 
 
