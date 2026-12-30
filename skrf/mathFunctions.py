@@ -1389,9 +1389,9 @@ def nudge_eig(mat: np.ndarray,
         Nudged matrices
     """
     # use current constants
-    if not cond:
+    if cond is None:
         cond = EIG_COND
-    if not min_eig:
+    if min_eig is None:
         min_eig = EIG_MIN
 
     # Eigenvalues and vectors
