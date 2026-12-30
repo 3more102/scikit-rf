@@ -278,12 +278,10 @@ class Frequency:
         >>> f = np.linspace(75,100,101)
         >>> rf.Frequency.from_f(f, unit='GHz')
         """
-        if np.isscalar(f):
-            f = [f]
         input_unit = unit if unit is not None else (_constants.FREQ_UNIT_DEFAULT or "Hz")
         input_multiplier = cls.multiplier_dict[input_unit.lower()]
         temp_freq = cls(0, 0, 0, unit=unit)
-        temp_freq._f = np.asarray(f) * input_multiplier
+        temp_freq._f = np.atleast_1d(f) * input_multiplier
         temp_freq.check_monotonic_increasing()
 
         return temp_freq
