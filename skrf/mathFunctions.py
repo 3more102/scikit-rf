@@ -787,6 +787,7 @@ def cross_ratio(a: NumberLike, b: NumberLike, c: NumberLike, d:NumberLike):
     https://en.wikipedia.org/wiki/Cross-ratio
 
     """
+    a, b, c, d = (x if np.isscalar(x) else np.asarray(x) for x in (a, b, c, d))
     return ((a-b)*(c-d))/((a-d)*(c-b))
 
 
