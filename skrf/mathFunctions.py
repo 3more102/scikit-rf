@@ -721,25 +721,27 @@ def neuman(x: NumberLike):
 
 def null(A: np.ndarray, eps: float = 1e-15):
     """
-    Calculate the null space of matrix A.
+    Calculate an orthonormal basis for the right null space of matrix A.
 
     Parameters
     ----------
     A : array_like
     eps : float
+        Absolute threshold for treating a singular value as zero.
 
     Returns
     -------
     null_space : array_like
+        Matrix whose columns are the basis vectors.
 
     References
     ----------
     https://scipy-cookbook.readthedocs.io/items/RankNullspace.html
     https://stackoverflow.com/questions/5889142/python-numpy-scipy-finding-the-null-space-of-a-matrix
     """
-    u, s, vh = np.linalg.svd(A)
-    null_space = np.compress(s <= eps, vh, axis=0)
-    return null_space.T
+    _, s, vh = np.linalg.svd(A, full_matrices=True)
+    rank = np.count_nonzero(s > eps)
+    return vh[rank:].conj().T
 
 
 def inf_to_num(x: NumberLike):
