@@ -1632,6 +1632,8 @@ class Media(ABC):
             2-port isolator
 
         """
+        if source_port not in (0, 1):
+            raise ValueError("source_port must be 0 or 1")
         result = self.thru(**kwargs)
         if source_port == 0:
             result.s[:, 0, 1] = 0

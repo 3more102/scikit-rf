@@ -558,6 +558,20 @@ class DefinedGammaZ0TestCase(unittest.TestCase):
         skrf_ntwk = self.dummy_media.isolator(name = name)
         self.assertEqual(name, skrf_ntwk.name)
 
+    def test_isolator_source_port(self):
+        for source_port in (0, 1):
+            with self.subTest(source_port=source_port):
+                network = self.dummy_media.isolator(source_port=source_port)
+                expected = np.zeros_like(network.s)
+                expected[:, 1-source_port, source_port] = 1
+                np.testing.assert_array_equal(network.s, expected)
+
+        # An invalid source must not silently produce a reciprocal thru.
+        for source_port in (-2, -1, 2, 8, 0.5, None, "0"):
+            with self.subTest(source_port=source_port):
+                with self.assertRaisesRegex(ValueError, "source_port"):
+                    self.dummy_media.isolator(source_port=source_port)
+
     def test_line_floating(self):
         """
         Test the naming of the network. When circuit is used to connect a
