@@ -1233,7 +1233,7 @@ class NetworkSet:
 
         Raises
         ------
-        ValueError : if the networkset doesn't have parameters
+        ValueError : if the networkset doesn't have parameters or a parameter name overlaps a data column
 
 
         See Also
@@ -1251,6 +1251,10 @@ class NetworkSet:
         for ntwk in self.ntwk_set:
             # Create a dataframe for each network
             df = ntwk.to_dataframe(attrs=attrs, ports=ports, port_sep=port_sep)
+
+            # Prevent silently replacing a measured data column with a parameter.
+            if any(param in df.columns for param in ntwk.params):
+                raise ValueError("Network parameter names must not overlap data columns")
 
             # Insert the parameters and values for each network
             df[list(ntwk.params.keys())] = list(ntwk.params.values())

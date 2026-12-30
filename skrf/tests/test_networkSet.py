@@ -558,3 +558,30 @@ def test_write_spreadsheet_file_type(tmp_path, monkeypatch, file_type):
 
 suite = unittest.TestLoader().loadTestsFromTestCase(NetworkSetTestCase)
 unittest.TextTestRunner(verbosity=2).run(suite)
+
+
+@pytest.mark.parametrize("attrs, ports, port_sep, collision", [
+    (["s_db"], [(0, 0)], None, "s_db 11"),
+    (["s_re", "s_im"], [(1, 0)], "_", "s_im 2_1"),
+    (["s_mag"], [(0, 1)], ",", "s_mag 1,2"),
+])
+def test_dataframe_parameter_collision(attrs, ports, port_sep, collision):
+    freq = rf.Frequency.from_f([1e9, 2e9], unit="Hz")
+    s = np.array([[[.1, .2], [.3, .4]], [[.5, .6], [.7, .8]]])
+    networks = [rf.Network(frequency=freq, s=s, params={collision: value, "temperature": 20})
+                for value in (1, 2)]
+    ns = NetworkSet(networks)
+    with pytest.raises(ValueError, match="parameter.*column"):
+        ns.to_dataframe(attrs=attrs, ports=ports, port_sep=port_sep)
+    assert ns[0].params[collision] == 1
+    np.testing.assert_array_equal(ns[0].s, s)
+
+
+def test_dataframe_noncolliding_parameter_columns():
+    freq = rf.Frequency.from_f([1e9, 2e9], unit="Hz")
+    ns = NetworkSet([rf.Network(frequency=freq, s=[.1, .2], params={"temp": value, "s_re 12": 7})
+                     for value in (10, 20)])
+    df = ns.to_dataframe(attrs=["s_re"], ports=[(0, 0)])
+    assert list(df.columns) == ["temp", "s_re 12", "s_re 11"]
+    np.testing.assert_array_equal(df["temp"], [10, 10, 20, 20])
+    np.testing.assert_array_equal(df["s_re 11"], [.1, .2, .1, .2])
