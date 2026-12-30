@@ -580,6 +580,12 @@ def distributed_circuit_2_propagation_impedance(distributed_admittance: NumberLi
     --------
         propagation_impedance_2_distributed_circuit : opposite conversion
     """
+    distributed_admittance = (
+        distributed_admittance if np.isscalar(distributed_admittance) else np.asarray(distributed_admittance)
+    )
+    distributed_impedance = (
+        distributed_impedance if np.isscalar(distributed_impedance) else np.asarray(distributed_impedance)
+    )
     propagation_constant = \
             sqrt(distributed_impedance*distributed_admittance)
     characteristic_impedance = \
@@ -618,6 +624,12 @@ def propagation_impedance_2_distributed_circuit(propagation_constant: NumberLike
     --------
         distributed_circuit_2_propagation_impedance : opposite conversion
     """
+    propagation_constant = (
+        propagation_constant if np.isscalar(propagation_constant) else np.asarray(propagation_constant)
+    )
+    characteristic_impedance = (
+        characteristic_impedance if np.isscalar(characteristic_impedance) else np.asarray(characteristic_impedance)
+    )
     distributed_admittance = propagation_constant/characteristic_impedance
     distributed_impedance = propagation_constant*characteristic_impedance
     return (distributed_admittance, distributed_impedance)
