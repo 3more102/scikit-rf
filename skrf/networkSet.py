@@ -641,7 +641,7 @@ class NetworkSet:
         if inplace:
             self.ntwk_set = sorted_ns
         else:
-            return sorted_ns
+            return NetworkSet(sorted_ns, name=self.name)
 
     def rand(self, n: int = 1, rng: None | np.random.Generator = None):
         """
