@@ -557,7 +557,7 @@ def unwrap_rad(phi: NumberLike):
     phi : number of array_like
         unwrapped phase in radians
     """
-    return unwrap(phi, axis=0)
+    return phi if np.ndim(phi) == 0 else unwrap(phi, axis=0)
 
 
 def sqrt_known_sign(z_squared: NumberLike, z_approx: NumberLike):
@@ -660,7 +660,7 @@ def sqrt_phase_unwrap(z: NumberLike):
     z : number of array_like
         A complex number or sequence of complex numbers
     """
-    return np.sqrt(abs(z))*\
+    return np.sqrt(np.abs(z))*\
             np.exp(0.5*1j*unwrap_rad(complex_2_radian(z)))
 
 
